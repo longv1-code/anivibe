@@ -5,10 +5,16 @@ import { Heart } from 'lucide-react'
 import { IconButton } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 
-const AnimeCard = ({ title, score, mal_url, type, episodes, status, genres, image, synopsis, studios, user, isFavorite, onFavoriteChange }) => {
+const AnimeCard = ({ title, averageScore, score, mal_url, anilist_url, coverImage, type, episodes, status, genres = [], image, synopsis, description, studios, user, isFavorite, onFavoriteChange }) => {
+    // support both AniList-shaped fields and legacy flattened fields
     const [favorited, setFavorited] = useState(isFavorite)
     const [popping, setPopping] = useState(false)
     const navigate = useNavigate()
+
+    const displayTitle = typeof title === 'string' ? title : (title?.english || title?.romaji || title?.native)
+    const displayImage = image || coverImage?.large || coverImage?.medium || coverImage?.extraLarge
+    const displayScore = (typeof score !== 'undefined' && score !== null) ? score : (averageScore ? (Math.round(averageScore) / 10) : 'N/A')
+    const displaySynopsis = synopsis || description || ''
 
     const handleFavorite = async (e) => {
         e.preventDefault() // stops the card's <a> link from firing
@@ -24,11 +30,12 @@ const AnimeCard = ({ title, score, mal_url, type, episodes, status, genres, imag
         } else {
             await addFavorite(user.id, {
                 mal_url,
-                title,
-                image,
-                score,
+                anilist_url,
+                title: displayTitle,
+                image: displayImage,
+                score: displayScore,
                 genres,
-                synopsis,
+                synopsis: displaySynopsis,
                 studios,
                 episodes,
                 type,
@@ -43,12 +50,12 @@ const AnimeCard = ({ title, score, mal_url, type, episodes, status, genres, imag
     }
 
     return (
-        <a href={mal_url} target="_blank" rel="noreferrer" className={styles.card} aria-label={`Open ${title} on MyAnimeList`}>
+        <a href={mal_url || anilist_url} target="_blank" rel="noreferrer" className={styles.card} aria-label={`Open ${displayTitle} on MyAnimeList`}>
             {/* Image with title overlay */}
             <div className={styles.imageWrapper}>
-                <img src={image} alt={title} className={styles.image} />
+                <img src={displayImage} alt={displayTitle} className={styles.image} />
                 <div className={styles.imageOverlay}>
-                    <p className={styles.title}>{title}</p>
+                    <p className={styles.title}>{displayTitle}</p>
                     <p className={styles.studio}>
                         {studios?.length > 0 ? studios.join(", ") : "Unknown Studio"}
                     </p>
@@ -60,7 +67,7 @@ const AnimeCard = ({ title, score, mal_url, type, episodes, status, genres, imag
                 {/* Rating + Heart side by side */}
                 <div className='flex justify-between items-center'>
                     <div className={styles.rating}>
-                        ★ {score}
+                        ★ {displayScore}
                         <span className={styles.ratingLabel}>score</span>
                     </div>
                     <IconButton
@@ -88,7 +95,7 @@ const AnimeCard = ({ title, score, mal_url, type, episodes, status, genres, imag
                 </div>
 
                 {/* Synopsis */}
-                <p className={styles.synopsis}>{synopsis}</p>
+                <p className={styles.synopsis}>{displaySynopsis}</p>
 
                 {/* Genres */}
                 <div className={styles.genres}>

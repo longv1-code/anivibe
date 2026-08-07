@@ -5,64 +5,30 @@ import AnimeGrid from '../components/AnimeGrid'
 import { getFavorites } from '../services/favorites'
 import { getProfile } from '../services/profile'
 import Navbar from '../components/Navbar'
-import FilterChips from '../components/FilterChips'
 
 const HomePage = ( { user } ) => {
   // states for re-rendering
   const [searchQuery, setSearchQuery] = useState("") // state to save query
   const [results, setResults] = useState([]) // state to save results
   const [isLoading, setIsLoading] = useState(false) // state to load if waiting for results
-  const [filters, setFilters] = useState({}) // state to save Gemini filters
   const [favorites, setFavorites] = useState([])
   const [profile, setProfile] = useState(null)
   
   const handleSearch = async (query) => {
     try {
       setIsLoading(true)
-      setFilters({})
       console.log("user searched for:", query)
       setSearchQuery(query)
       const response = await axios.post(`${import.meta.env.VITE_API_URL}/anime/search`, { // call POST request on /anime/search to run function search_anime in anime.py
         prompt: query
       })
       setResults(response.data.results) // response is axios object, .data has the array of anime
-      setFilters(response.data.params)
-      setIsLoading(false)
     } catch (e) { // catch error e and display err msg
-      console.log("Search failed:", e)
+      console.error('Search failed', e?.response?.status, e?.response?.data, e)
+    } finally {
       setIsLoading(false)
     }
 
-  }
-
-  const runFilterSearch = async ( newFilters ) => { // function for Apply Filters button
-    try {
-      setIsLoading(true)
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/anime/filter`, { // call POST request on /anime/filter to run function filter_anime in anime.py
-          filters: {
-              ...newFilters
-          }
-      })
-      setResults(response.data.results)
-      setFilters(response.data.params)
-      setIsLoading(false)
-    } catch (e) {
-      console.log("Filter failed:", e)
-      setIsLoading(false)
-    }
-  }
-
-  const handleChipRemove = async (key, value) => {
-    let newFilters
-    if (key === "genres") {
-        newFilters = {...filters, genres: filters.genres.filter(g => g !== value)}
-    } else if (key === "order_by") {
-        newFilters = {...filters, order_by: "popularity", sort: "asc"}
-    } else {
-        newFilters = {...filters, [key]: null}
-    }
-    setFilters(newFilters)
-    await runFilterSearch(newFilters) // pass new filters directly
   }
 
   useEffect(() => {
@@ -144,7 +110,7 @@ const HomePage = ( { user } ) => {
                     <button
                       key={p}
                       onClick={() => { setSearchQuery(p); handleSearch(p); }}
-                      className="text-sm px-3 py-2 rounded-full bg-glass border border-border-subtle text-text-muted hover:bg-bg-card-hover transition"
+                      className="text-sokam px-3 py-2 rounded-full bg-glass border border-border-subtle text-text-muted hover:bg-bg-card-hover transition"
                     >
                       {p}
                     </button>
@@ -152,16 +118,6 @@ const HomePage = ( { user } ) => {
                 </div>
               </div>
           </div>
-      </div>
-
-      {/* Filters */}
-      <div className="max-w-4xl mx-auto px-8 py-4">
-        {Object.keys(filters).length > 0 && (
-                <FilterChips 
-                    filters={filters} 
-                    onRemove={handleChipRemove}
-                />
-        )}
       </div>
 
       {/* Results */}
