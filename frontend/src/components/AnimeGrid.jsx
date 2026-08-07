@@ -9,7 +9,7 @@ const AnimeGrid = ({ results, user, favorites, onFavoriteChange }) => {
                     <AnimeCard 
                         {...anime} 
                         user={user}
-                        isFavorite={favorites.some(f => f.mal_url === anime.mal_url)}
+                        isFavorite={favorites.some(f => f.anilist_id === anime.id)}
                         onFavoriteChange={onFavoriteChange}
                     /> 
                 </div>

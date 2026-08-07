@@ -10,12 +10,12 @@ export const addFavorite = async (userId, animeData) => {
     if (error) throw new Error(error.message)
 }
 
-export const removeFavorite = async (userId, malUrl) => {
+export const removeFavorite = async (userId, anilistId) => {
     const { error } = await supabase
         .from('favorites')
         .delete()
         .eq('user_id', userId)
-        .eq('mal_url', malUrl)
+        .eq('anilist_id', anilistId)
     if (error) throw new Error(error.message)
 }
 

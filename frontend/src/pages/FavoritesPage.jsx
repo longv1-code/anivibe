@@ -25,11 +25,11 @@ const FavoritesPage = ( { user } ) => {
       }
     }, [user])
 
-  const handleFavoriteChange = (malUrl, isFavorited) => {
+  const handleFavoriteChange = (anilistId, isFavorited) => {
     if (!isFavorited) {
-      const removed = favorites.find(f => f.mal_url === malUrl)
+      const removed = favorites.find(f => f.anilist_id === anilistId)
       setUndoAnime(removed) // save it in case user wants to undo
-      setFavorites(prev => prev.filter(f => f.mal_url !== malUrl))
+      setFavorites(prev => prev.filter(f => f.anilist_id !== anilistId))
       setSnackbarOpen(true)
     }
   }

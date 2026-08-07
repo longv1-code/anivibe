@@ -5,7 +5,7 @@ import { Heart } from 'lucide-react'
 import { IconButton } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 
-const AnimeCard = ({ title, averageScore, score, mal_url, anilist_url, coverImage, type, episodes, status, genres = [], image, synopsis, description, studios, user, isFavorite, onFavoriteChange }) => {
+const AnimeCard = ({ id, title, averageScore, score, mal_url, anilist_url, coverImage, type, episodes, status, genres = [], image, synopsis, description, studios, user, isFavorite, onFavoriteChange }) => {
     // support both AniList-shaped fields and legacy flattened fields
     const [favorited, setFavorited] = useState(isFavorite)
     const [popping, setPopping] = useState(false)
@@ -22,15 +22,16 @@ const AnimeCard = ({ title, averageScore, score, mal_url, anilist_url, coverImag
             navigate('/signin')
             return
         }
- 
+
         if (favorited) {
-            await removeFavorite(user.id, mal_url)
+            await removeFavorite(user.id, id)
             setFavorited(false)
-            onFavoriteChange?.(mal_url, false)
+            onFavoriteChange?.(id, false)
         } else {
             await addFavorite(user.id, {
                 mal_url,
                 anilist_url,
+                anilist_id: id,
                 title: displayTitle,
                 image: displayImage,
                 score: displayScore,
@@ -45,7 +46,7 @@ const AnimeCard = ({ title, averageScore, score, mal_url, anilist_url, coverImag
             // trigger pop animation
             setPopping(true)
             setTimeout(() => setPopping(false), 420)
-            onFavoriteChange?.(mal_url, true)
+            onFavoriteChange?.(id, true)
         }
     }
 
