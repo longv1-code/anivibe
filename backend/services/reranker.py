@@ -5,11 +5,18 @@ from fastapi import HTTPException
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
+def _resolve_title(title):
+    if isinstance(title, str):
+        return title
+    if isinstance(title, dict):
+        return title.get("english") or title.get("romaji") or "N/A"
+    return "N/A"
+
 async def rerank(results, intent, themes, vibes):
     truncated = [
         {
-            "mal_url" : anime["mal_url"] if anime["mal_url"] else "N/A",
-            "title" : anime["title"] if anime["title"] else "N/A",
+            "id": anime("id"),
+            "title" : _resolve_title(anime.get("title")),
             "score" : anime["score"] if anime["score"] else "N/A",
             "synopsis" : anime["synopsis"][:300] if anime["synopsis"] else "N/A"
         }
@@ -36,8 +43,8 @@ async def rerank(results, intent, themes, vibes):
 
             Return ONLY a raw JSON array sorted by score descending:
             [
-            {"mal_url": "https://...", "score": 9.2},
-            {"mal_url": "https://...", "score": 8.1}
+            {"id": 12345, "score": 9.2},
+            {"id": 67890, "score": 8.1}
             ]
 
             Do NOT include markdown, backticks, or explanation. Return raw JSON only.
@@ -51,11 +58,11 @@ async def rerank(results, intent, themes, vibes):
             result = result[4:]
     try:
         scored_list = json.loads(result)
-        results_map = {anime["mal_url"]: anime for anime in results}
+        results_map = {anime["id"]: anime for anime in results}
         reranked = [
-            results_map[item["mal_url"]]
+            results_map[item["id"]]
             for item in scored_list
-            if item["mal_url"] in results_map
+            if item["id"] in results_map
         ]
         return reranked
     except Exception as e:
