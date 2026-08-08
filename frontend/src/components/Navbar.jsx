@@ -10,7 +10,7 @@ const Navbar = ( {user, profile, minimal = false} ) => {
   const navigate = useNavigate()
   return (
     <nav className="border-b border-border-subtle px-8 py-4 flex justify-between items-center">
-        <h1 className="font-display text-2xl font-bold text-accent-blue tracking-tight cursor-pointer" onClick={() => window.location.href = '/'}>
+        <h1 className="font-display text-2xl font-bold text-accent-blue tracking-tight cursor-pointer" onClick={() => navigate('/')}>
           ANIVIBE
         </h1>
         {!minimal && (
