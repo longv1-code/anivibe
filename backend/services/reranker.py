@@ -15,7 +15,7 @@ def _resolve_title(title):
 async def rerank(results, intent, themes, vibes):
     truncated = [
         {
-            "id": anime("id"),
+            "id": anime["id"],
             "title" : _resolve_title(anime.get("title")),
             "score" : anime["score"] if anime["score"] else "N/A",
             "synopsis" : anime["synopsis"][:300] if anime["synopsis"] else "N/A"
