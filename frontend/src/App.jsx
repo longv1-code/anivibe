@@ -11,6 +11,22 @@ const App = () => {
     const [authLoading, setAuthLoading] = useState(true)
 
     useEffect(() => {
+        const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+        if (!apiUrl) {
+            console.error('VITE_API_URL is not configured; backend health ping skipped')
+            return
+        }
+
+        fetch(`${apiUrl}/health`).then((response) => {
+            if (!response.ok) {
+                throw new Error(`Health ping failed with status ${response.status}`)
+            }
+        }).catch((error) => {
+            console.warn('Backend health ping failed', error)
+        })
+    }, [])
+
+    useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setUser(session?.user ?? null)
             setAuthLoading(false)

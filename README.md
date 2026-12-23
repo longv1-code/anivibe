@@ -133,6 +133,7 @@ Frontend runs at `http://localhost:5173`
 ## API Endpoints
 
 ```
+GET   /health                  ← lightweight backend wake-up / health check
 POST  /api/anime/recommend     ← natural language query → recommendations
 GET   /api/anime/:id           ← single anime detail
 POST  /api/favorites           ← save to favorites
