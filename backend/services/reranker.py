@@ -17,7 +17,7 @@ async def rerank(results, intent, themes, vibes):
         {
             "id": anime["id"],
             "title" : _resolve_title(anime.get("title")),
-            "score" : anime["score"] if anime["score"] else "N/A",
+            "score": anime["averageScore"] / 10 if anime["averageScore"] is not None else "N/A",
             "synopsis" : anime["synopsis"][:300] if anime["synopsis"] else "N/A"
         }
         for anime in results
